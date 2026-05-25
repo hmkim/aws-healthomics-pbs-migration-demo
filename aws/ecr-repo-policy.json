@@ -1,0 +1,15 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "OmicsServicePull",
+            "Effect": "Allow",
+            "Principal": { "Service": "omics.amazonaws.com" },
+            "Action": [
+                "ecr:BatchGetImage",
+                "ecr:BatchCheckLayerAvailability",
+                "ecr:GetDownloadUrlForLayer"
+            ]
+        }
+    ]
+}
