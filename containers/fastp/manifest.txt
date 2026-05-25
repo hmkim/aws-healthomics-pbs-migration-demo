@@ -1,0 +1,11 @@
+# ----------------------------------------------------------------------
+# Pinned upstream image for the fastp container (Pattern A).
+# Update this file together with FASTP_VERSION in config.env.
+# ----------------------------------------------------------------------
+upstream_image = staphb/fastp:1.3.3
+upstream_digest = sha256:9d08d953996b16ad1275a163c8135f4739a9a62cfee2b963f49eefe333bdfe0f
+publisher       = StaPH-B (https://hub.docker.com/r/staphb/fastp)
+upstream_source = https://github.com/StaPH-B/docker-builds/tree/master/build-files/fastp
+fastp_version   = 1.3.3
+fastp_repo      = https://github.com/OpenGene/fastp
+fastp_license   = MIT
