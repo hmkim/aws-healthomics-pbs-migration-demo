@@ -1,0 +1,76 @@
+#!/bin/bash
+#PBS -N bwa_mem2_align
+#PBS -l select=1:ncpus=8:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+# ---------------------------------------------------------------
+# Step 2 / 3 : bwa-mem2 alignment + samtools sort/index
+#
+# Reference must be pre-indexed:  bwa-mem2 index reference.fasta
+#                                 samtools faidx  reference.fasta
+#
+# Nextflow equivalent (see ../../nextflow/modules/bwa_mem2_align.nf):
+#
+#   process BWA_MEM2_ALIGN {
+#       cpus 8
+#       memory '16 GB'
+#       container "${params.bwa_image}"
+#       input:
+#           tuple val(sample_id), path(r1), path(r2)
+#           path  reference            // FASTA + index files staged together
+#       output:
+#           tuple val(sample_id),
+#                 path("${sample_id}.sorted.bam"),
+#                 path("${sample_id}.sorted.bam.bai"),  emit: bam
+#           path "${sample_id}.flagstat.txt",           emit: flagstat
+#       script:
+#       def fasta_name = file(params.reference_fasta).name
+#       """
+#       bwa-mem2 mem -t ${task.cpus} \\
+#           -R "@RG\\tID:${sample_id}\\tSM:${sample_id}\\tLB:${sample_id}\\tPL:ILLUMINA" \\
+#           ${fasta_name} ${r1} ${r2} \\
+#       | samtools sort -@ ${task.cpus} -o ${sample_id}.sorted.bam -
+#       samtools index ${sample_id}.sorted.bam
+#       samtools flagstat ${sample_id}.sorted.bam > ${sample_id}.flagstat.txt
+#       """
+#   }
+# ---------------------------------------------------------------
+
+set -euo pipefail
+
+source "${PROJECT_DIR}/config/params.sh"
+
+module load bwa-mem2/${BWA_MEM2_VERSION}  2>/dev/null || true
+module load samtools/${SAMTOOLS_VERSION}  2>/dev/null || true
+
+# Inputs from Step 1 -- the "channel" handoff in PBS is just file paths
+TRIMMED_R1="${TRIMMED_DIR}/${SAMPLE_ID}_R1.trimmed.fastq.gz"
+TRIMMED_R2="${TRIMMED_DIR}/${SAMPLE_ID}_R2.trimmed.fastq.gz"
+
+[[ -s "${TRIMMED_R1}" ]] || { echo "Missing ${TRIMMED_R1}"; exit 1; }
+[[ -s "${TRIMMED_R2}" ]] || { echo "Missing ${TRIMMED_R2}"; exit 1; }
+
+cd "${ALIGNED_DIR}"
+
+OUT_BAM="${ALIGNED_DIR}/${SAMPLE_ID}.sorted.bam"
+RG="@RG\tID:${SAMPLE_ID}\tSM:${SAMPLE_ID}\tLB:${SAMPLE_ID}\tPL:ILLUMINA"
+
+echo "[$(date)] bwa-mem2 mem start  sample=${SAMPLE_ID}  threads=${THREADS_BWA}"
+
+bwa-mem2 mem \
+    -t "${THREADS_BWA}" \
+    -R "${RG}" \
+    "${REFERENCE_FASTA}" \
+    "${TRIMMED_R1}" "${TRIMMED_R2}" \
+    2> "${LOG_DIR}/bwa.${SAMPLE_ID}.log" \
+| samtools sort \
+    -@ "${THREADS_BWA}" \
+    -o "${OUT_BAM}" \
+    - \
+    2> "${LOG_DIR}/sort.${SAMPLE_ID}.log"
+
+samtools index "${OUT_BAM}"
+
+echo "[$(date)] alignment done"
+samtools flagstat "${OUT_BAM}" | tee "${ALIGNED_DIR}/${SAMPLE_ID}.flagstat.txt"
+ls -lh "${ALIGNED_DIR}"

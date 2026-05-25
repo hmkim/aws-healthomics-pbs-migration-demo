@@ -1,0 +1,60 @@
+#!/bin/bash
+#PBS -N fastp_trim
+#PBS -l select=1:ncpus=4:mem=8gb
+#PBS -l walltime=01:00:00
+#PBS -j oe
+# ---------------------------------------------------------------
+# Step 1 / 3 : Read QC + adapter trimming with fastp
+#
+# Nextflow equivalent (see ../../nextflow/modules/fastp.nf):
+#
+#   process FASTP {
+#       cpus 4
+#       memory '8 GB'
+#       container "${params.fastp_image}"
+#       input:
+#           tuple val(sample_id), path(r1), path(r2)
+#       output:
+#           tuple val(sample_id),
+#                 path("${sample_id}_R1.trimmed.fastq.gz"),
+#                 path("${sample_id}_R2.trimmed.fastq.gz"), emit: trimmed
+#           path "${sample_id}.fastp.json",                  emit: report
+#           path "${sample_id}.fastp.html"
+#       script:
+#       """
+#       fastp -i ${r1} -I ${r2} \\
+#           -o ${sample_id}_R1.trimmed.fastq.gz \\
+#           -O ${sample_id}_R2.trimmed.fastq.gz \\
+#           --json ${sample_id}.fastp.json \\
+#           --html ${sample_id}.fastp.html \\
+#           --thread ${task.cpus}
+#       """
+#   }
+# ---------------------------------------------------------------
+
+set -euo pipefail
+
+# Load workflow parameters (PROJECT_DIR is exported by submit.sh via -v)
+source "${PROJECT_DIR}/config/params.sh"
+
+# Make tools available (adjust to your site's module names)
+module load fastp/${FASTP_VERSION} 2>/dev/null || true
+
+cd "${TRIMMED_DIR}"
+
+echo "[$(date)] fastp start  sample=${SAMPLE_ID}"
+echo "  R1: ${READS_R1}"
+echo "  R2: ${READS_R2}"
+
+fastp \
+    -i "${READS_R1}" \
+    -I "${READS_R2}" \
+    -o "${SAMPLE_ID}_R1.trimmed.fastq.gz" \
+    -O "${SAMPLE_ID}_R2.trimmed.fastq.gz" \
+    --json "${SAMPLE_ID}.fastp.json" \
+    --html "${SAMPLE_ID}.fastp.html" \
+    --thread "${THREADS_FASTP}" \
+    2> "${LOG_DIR}/fastp.${SAMPLE_ID}.log"
+
+echo "[$(date)] fastp done"
+ls -lh "${TRIMMED_DIR}"

@@ -1,0 +1,54 @@
+#!/bin/bash
+#PBS -N multiqc_report
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:30:00
+#PBS -j oe
+# ---------------------------------------------------------------
+# Step 3 / 3 : Aggregate per-sample QC into a single MultiQC report
+#
+# Inputs  : fastp JSON     (from Step 1, in TRIMMED_DIR)
+#           samtools flagstat (from Step 2, in ALIGNED_DIR)
+# Outputs : multiqc HTML + multiqc_data/   (in MULTIQC_DIR)
+#
+# Nextflow equivalent (see ../../nextflow/modules/multiqc.nf):
+#
+#   process MULTIQC {
+#       cpus 2
+#       memory '4 GB'
+#       container "${params.multiqc_image}"
+#       publishDir "${params.outdir}/${params.sample_id}/multiqc", mode: 'copy'
+#       input:
+#           path  '*'                       // collected fastp.json + flagstat.txt
+#       output:
+#           path "${params.sample_id}_multiqc.html"
+#           path "${params.sample_id}_multiqc_data"
+#       script:
+#       """
+#       multiqc -f -n ${params.sample_id}_multiqc .
+#       """
+#   }
+# ---------------------------------------------------------------
+
+set -euo pipefail
+
+source "${PROJECT_DIR}/config/params.sh"
+
+module load multiqc/${MULTIQC_VERSION} 2>/dev/null || true
+
+cd "${MULTIQC_DIR}"
+
+# Sanity-check upstream artifacts exist
+[[ -s "${TRIMMED_DIR}/${SAMPLE_ID}.fastp.json"    ]] || { echo "Missing fastp JSON";    exit 1; }
+[[ -s "${ALIGNED_DIR}/${SAMPLE_ID}.flagstat.txt"  ]] || { echo "Missing flagstat";      exit 1; }
+
+echo "[$(date)] multiqc start  sample=${SAMPLE_ID}"
+
+multiqc \
+    -f \
+    -n "${SAMPLE_ID}_multiqc" \
+    -o "${MULTIQC_DIR}" \
+    "${TRIMMED_DIR}" "${ALIGNED_DIR}" \
+    2> "${LOG_DIR}/multiqc.${SAMPLE_ID}.log"
+
+echo "[$(date)] multiqc done"
+ls -lh "${MULTIQC_DIR}"
