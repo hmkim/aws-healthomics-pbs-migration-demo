@@ -1,0 +1,36 @@
+# --- Nextflow runtime artifacts -----------------------------------------
+.nextflow*
+work/
+results/
+trace-*.txt
+report-*.html
+timeline-*.html
+
+# --- Workflow packaging -------------------------------------------------
+*.zip
+workflow.zip
+
+# --- Local config that holds account-specific values --------------------
+config.env
+.deploy.env
+.run.env
+containers/.images.env
+aws/run-parameters.json
+aws/omics-execution-policy.json
+
+# --- Python -------------------------------------------------------------
+__pycache__/
+*.py[co]
+.venv/
+.python-version
+
+# --- OS / editor cruft --------------------------------------------------
+.DS_Store
+*~
+*.swp
+.vscode/
+.idea/
+
+# --- Scratch ------------------------------------------------------------
+tmp/
+*.bak
