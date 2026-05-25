@@ -1,0 +1,18 @@
+{
+    "sample_id": {
+        "description": "Sample identifier used in output filenames and BAM @RG",
+        "optional": true
+    },
+    "reads_r1": {
+        "description": "S3 URI to forward (R1) gzipped FASTQ",
+        "optional": false
+    },
+    "reads_r2": {
+        "description": "S3 URI to reverse (R2) gzipped FASTQ",
+        "optional": false
+    },
+    "reference_fasta": {
+        "description": "S3 URI to the reference FASTA. The matching .fai and bwa-mem2 indices (.0123 .amb .ann .bwt.2bit.64 .pac) must exist beside it.",
+        "optional": false
+    }
+}

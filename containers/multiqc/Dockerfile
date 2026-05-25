@@ -25,10 +25,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     DEBIAN_FRONTEND=noninteractive
 
 # git is needed by a small number of MultiQC modules that introspect commit
-# metadata; ca-certificates lets pip use HTTPS reliably.
+# metadata; ca-certificates lets pip use HTTPS reliably; procps provides the
+# `ps` binary that Nextflow's task tracker invokes.
 RUN apt-get update && apt-get install --no-install-recommends -y \
         ca-certificates \
         git \
+        procps \
     && rm -rf /var/lib/apt/lists/*
 
 RUN pip install --no-cache-dir "multiqc==${MULTIQC_VERSION}"

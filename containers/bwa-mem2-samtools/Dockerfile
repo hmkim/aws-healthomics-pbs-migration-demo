@@ -74,6 +74,7 @@ LABEL org.opencontainers.image.title="bwa-mem2 + samtools" \
 ENV DEBIAN_FRONTEND=noninteractive
 
 # Runtime-only shared libs; nothing here pulls a compiler.
+# `procps` provides /usr/bin/ps which Nextflow's task tracker calls.
 RUN apt-get update && apt-get install --no-install-recommends -y \
         ca-certificates \
         libgomp1 \
@@ -83,6 +84,7 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
         libbz2-1.0 \
         liblzma5 \
         libncursesw6 \
+        procps \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy the built artifacts from the builder.
