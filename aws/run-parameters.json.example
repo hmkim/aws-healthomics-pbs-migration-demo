@@ -2,5 +2,8 @@
     "sample_id": "sample01",
     "reads_r1": "s3://${BUCKET}/${BUCKET_PREFIX}/inputs/samples/sample01_R1.fastq.gz",
     "reads_r2": "s3://${BUCKET}/${BUCKET_PREFIX}/inputs/samples/sample01_R2.fastq.gz",
-    "reference_fasta": "s3://${BUCKET}/${BUCKET_PREFIX}/inputs/reference/NC_001422.1.fasta"
+    "reference_fasta": "s3://${BUCKET}/${BUCKET_PREFIX}/inputs/reference/NC_001422.1.fasta",
+    "fastp_image": "${FASTP_IMAGE}",
+    "bwa_image": "${BWA_IMAGE}",
+    "multiqc_image": "${MULTIQC_IMAGE}"
 }

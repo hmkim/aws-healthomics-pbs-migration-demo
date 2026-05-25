@@ -14,5 +14,17 @@
     "reference_fasta": {
         "description": "S3 URI to the reference FASTA. The matching .fai and bwa-mem2 indices (.0123 .amb .ann .bwt.2bit.64 .pac) must exist beside it.",
         "optional": false
+    },
+    "fastp_image": {
+        "description": "ECR URI for the fastp container (e.g. <account>.dkr.ecr.<region>.amazonaws.com/<prefix>/fastp:1.3.3)",
+        "optional": false
+    },
+    "bwa_image": {
+        "description": "ECR URI for the bwa-mem2+samtools container",
+        "optional": false
+    },
+    "multiqc_image": {
+        "description": "ECR URI for the MultiQC container",
+        "optional": false
     }
 }
